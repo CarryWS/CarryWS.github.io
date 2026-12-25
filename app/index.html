@@ -4,155 +4,304 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>家庭安全体检｜在线演示</title>
-<meta name="description" content="家庭安全体检在线演示：纯前端展示一次示例扫描结果，不读取设备、不进行真实扫描。">
+<meta name="description" content="家庭安全体检在线演示：纯前端展示示例检测结果、安全评分、历史趋势和安全知识。">
 <meta name="robots" content="noindex,nofollow">
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
   :root{
-    --bg:#f2f7fb; --card:#fffffe; --ink:#16283a; --dim:#5d7188;
-    --accent:#1559c7; --accent2:#0e9f8a; --line:rgba(22,40,58,.12);
-    --red:#c0392b; --yellow:#b97e1e; --green:#2f8f5b;
-    --soft:rgba(21,89,199,.07); --shadow:0 14px 40px rgba(22,40,58,.07);
+    --bg:#f2f7fa; --card:#fffffe; --ink:#14283a; --dim:#5f7488; --muted:#8da0b3;
+    --accent:#1559c7; --accent2:#0e9f8a; --accent3:#6d28d9;
+    --amber:#b45309; --red:#c0392b; --green:#2f8f5b;
+    --line:rgba(20,40,58,.12); --soft:rgba(21,89,199,.07);
+    --shadow:0 18px 50px rgba(20,40,58,.08);
+    --dark:#0f1e2e; --dark2:#142b3f;
   }
   html{scroll-behavior:smooth}
   body{
     background:
-      radial-gradient(ellipse 70% 45% at 85% -5%, rgba(14,159,138,.12), transparent 70%),
-      radial-gradient(ellipse 65% 45% at 5% 10%, rgba(21,89,199,.10), transparent 70%),
+      radial-gradient(ellipse 60% 45% at 92% -5%, rgba(14,159,138,.12), transparent 70%),
+      radial-gradient(ellipse 55% 40% at 0% 8%, rgba(21,89,199,.11), transparent 70%),
       var(--bg);
     color:var(--ink);
     font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",-apple-system,"Segoe UI",Roboto,sans-serif;
     line-height:1.75;-webkit-font-smoothing:antialiased;min-height:100vh;
   }
-  .app{max-width:980px;margin:0 auto;padding:22px 22px 70px}
-  .topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:26px}
-  .brand{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none}
-  .brand .logo{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;color:#fff;box-shadow:0 6px 16px rgba(21,89,199,.22);flex-shrink:0}
+  .bg-grid{
+    position:fixed;inset:0;z-index:0;pointer-events:none;
+    background-image:linear-gradient(to right,rgba(20,40,58,.04) 1px,transparent 1px),
+                     linear-gradient(to bottom,rgba(20,40,58,.04) 1px,transparent 1px);
+    background-size:56px 56px;
+    -webkit-mask-image:radial-gradient(ellipse 80% 55% at 50% 0%,#000 10%,transparent 74%);
+    mask-image:radial-gradient(ellipse 80% 55% at 50% 0%,#000 10%,transparent 74%);
+  }
+  .orb{position:fixed;border-radius:50%;pointer-events:none;filter:blur(40px);opacity:.7;z-index:0}
+  .orb-a{width:320px;height:320px;right:-80px;top:140px;background:rgba(62,199,176,.16);animation:float 9s ease-in-out infinite}
+  .orb-b{width:260px;height:260px;left:-90px;top:520px;background:rgba(21,89,199,.13);animation:float 11s ease-in-out infinite reverse}
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-18px)}}
+  .app{position:relative;z-index:2;max-width:1160px;margin:0 auto;padding:20px 20px 64px}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:24px;position:sticky;top:0;z-index:30;background:rgba(242,247,250,.82);backdrop-filter:blur(14px);border-bottom:1px solid transparent;padding:8px 0 12px}
+  .brand{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;flex-shrink:0}
+  .brand .logo{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;color:#fff;box-shadow:0 7px 18px rgba(21,89,199,.22)}
   .brand .logo svg{width:21px;height:21px}
-  .brand .name{font-weight:800;font-size:18px;letter-spacing:.01em;line-height:1.2}
-  .brand .name small{display:block;font-weight:500;font-size:11px;color:var(--dim);letter-spacing:.08em;margin-top:2px}
-  .nav{display:flex;gap:8px;flex-wrap:wrap}
-  .nav button{background:rgba(255,255,254,.7);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:13px;color:var(--dim);cursor:pointer;font-family:inherit}
-  .nav button:hover,.nav button.active{color:var(--accent);border-color:rgba(21,89,199,.4);background:#fff}
+  .brand .name{font-weight:800;font-size:17px;letter-spacing:.01em;line-height:1.2}
+  .brand .name small{display:block;font-weight:500;font-size:10.5px;color:var(--dim);letter-spacing:.06em;margin-top:2px}
+  .nav{display:flex;gap:6px;flex-wrap:wrap}
+  .nav button{background:transparent;border:1px solid transparent;border-radius:999px;padding:7px 13px;font-size:12.5px;color:var(--dim);cursor:pointer;font-family:inherit;transition:.2s}
+  .nav button:hover{color:var(--accent);background:rgba(255,255,254,.7);border-color:var(--line)}
+  .nav button.active{color:var(--accent);background:#fff;border-color:rgba(21,89,199,.25);font-weight:700;box-shadow:0 4px 14px rgba(21,89,199,.08)}
+  .top-status{display:inline-flex;align-items:center;gap:7px;font-size:11.5px;color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:5px 10px;background:rgba(255,255,254,.72);white-space:nowrap}
+  .pulse{width:7px;height:7px;border-radius:50%;background:var(--accent2);box-shadow:0 0 0 4px rgba(14,159,138,.12);animation:pulse 2s ease-in-out infinite}
+  @keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(.82);opacity:.6}}
   .view{display:none}
-  .view.active{display:block;animation:rise .38s ease both}
-  @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px 28px;margin-bottom:18px;box-shadow:var(--shadow)}
-  .hero{padding:42px 40px 38px;background:linear-gradient(135deg,rgba(21,89,199,.06),rgba(14,159,138,.05));margin-bottom:16px;overflow:hidden}
-  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);font-weight:700;margin-bottom:14px}
+  .view.active{display:block;animation:rise .4s cubic-bezier(.2,.7,.2,1) both}
+  @keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px 26px;margin-bottom:16px;box-shadow:var(--shadow)}
+  .card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+  .card-head h2{font-size:18px;letter-spacing:-.01em}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);font-weight:700;margin-bottom:12px}
   .eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--accent2);box-shadow:0 0 0 4px rgba(14,159,138,.12)}
-  h1{font-size:clamp(34px,6vw,56px);line-height:1.1;letter-spacing:-.03em;font-weight:800;margin-bottom:14px}
-  h1 .grad{background:linear-gradient(92deg,var(--accent) 15%,var(--accent2) 90%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
-  .lead{color:var(--dim);font-size:15px;margin-bottom:22px;max-width:660px}
-  .hero-actions{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
-  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:none;border-radius:11px;padding:12px 20px;font-size:14.5px;font-weight:700;cursor:pointer;font-family:inherit;transition:transform .18s,filter .18s,box-shadow .18s;text-decoration:none}
+  h1{font-size:clamp(34px,5.4vw,52px);line-height:1.08;letter-spacing:-.035em;font-weight:800;margin-bottom:12px}
+  h1 .grad{background:linear-gradient(92deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+  .lead{font-size:14.5px;color:var(--dim);max-width:720px;margin-bottom:18px}
+  .hero-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,.8fr);gap:16px;margin-bottom:16px}
+  .hero{background:linear-gradient(135deg,rgba(21,89,199,.07),rgba(14,159,138,.05));display:flex;flex-direction:column;justify-content:center;min-height:360px}
+  .hero-actions{display:flex;gap:10px;flex-wrap:wrap;margin:4px 0 16px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:none;border-radius:11px;padding:11px 18px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;transition:transform .18s,filter .18s,box-shadow .18s;text-decoration:none}
   .btn:hover{transform:translateY(-1px)}
-  .btn.primary{background:linear-gradient(135deg,var(--accent),#2876dd);color:#fff;box-shadow:0 8px 20px rgba(21,89,199,.22)}
+  .btn.primary{background:linear-gradient(135deg,var(--accent),#2876dd);color:#fff;box-shadow:0 9px 22px rgba(21,89,199,.22)}
   .btn.primary:hover{filter:brightness(1.05)}
-  .btn.ghost{background:rgba(255,255,254,.72);border:1px solid var(--line);color:var(--ink);font-weight:600}
-  .btn.ghost:hover{border-color:rgba(21,89,199,.4);color:var(--accent)}
-  .btn.small{padding:7px 13px;font-size:12.5px;border-radius:9px}
-  .btn.big{font-size:17px;padding:15px 28px}
-  .demo-note{display:flex;align-items:flex-start;gap:8px;font-size:12.5px;color:var(--dim);background:rgba(255,255,254,.6);border:1px dashed rgba(22,40,58,.18);border-radius:10px;padding:9px 12px;line-height:1.6}
-  .info-dot{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border-radius:50%;background:rgba(21,89,199,.12);color:var(--accent);font-size:10px;font-weight:800;font-family:"SF Mono",ui-monospace,monospace;flex-shrink:0;margin-top:3px}
-  .stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:26px}
-  .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:15px 18px}
-  .stat b{display:block;font-size:25px;line-height:1.2;letter-spacing:-.02em;color:var(--accent)}
-  .stat span{display:block;font-size:11.5px;color:var(--dim);margin-top:4px}
-  .stat.red b{color:var(--red)} .stat.yellow b{color:var(--yellow)}
-  .section-title{font-size:20px;letter-spacing:-.015em;margin:28px 0 12px;display:flex;align-items:center;gap:9px}
-  .section-title .bar{width:3px;height:18px;border-radius:2px;background:var(--accent);display:inline-block}
-  .section-sub{font-size:13px;color:var(--dim);margin:-6px 0 14px}
-  .feature-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:22px}
-  .feature{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 18px 16px}
-  .feature .num{font-family:"SF Mono",ui-monospace,menlo,monospace;font-size:11px;color:var(--accent);font-weight:700;letter-spacing:.08em;margin-bottom:9px}
-  .feature h3{font-size:15px;margin-bottom:6px}
-  .feature p{font-size:12.8px;color:var(--dim);line-height:1.65}
-  .preview-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
-  .preview-head h3{font-size:18px;letter-spacing:-.01em}
-  .preview-head .meta{font-size:11.5px;color:var(--dim);letter-spacing:.04em}
-  .mini-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
-  .mini-stat{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:rgba(22,40,58,.02)}
-  .mini-stat b{display:block;font-size:20px;line-height:1.2}
-  .mini-stat span{font-size:11px;color:var(--dim)}
-  .mini-stat.red b{color:var(--red)} .mini-stat.yellow b{color:var(--yellow)}
-  .mini-risk{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-left:4px solid var(--red);border-radius:10px;padding:12px 14px;background:#fff}
-  .mini-risk b{font-size:13px}
-  .mini-risk p{font-size:12.5px;color:var(--dim);line-height:1.6;margin-top:2px}
-  .preview-foot{display:flex;justify-content:flex-end;margin-top:14px}
-  .scan-card{padding:52px 34px 42px;text-align:center}
-  .scan-anim{position:relative;width:76px;height:76px;margin:0 auto 20px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:linear-gradient(135deg,rgba(21,89,199,.10),rgba(14,159,138,.10));color:var(--accent)}
-  .scan-anim svg{width:30px;height:30px;position:relative;z-index:1}
-  .scan-anim::before,.scan-anim::after{content:"";position:absolute;inset:0;border-radius:50%;border:1px solid rgba(21,89,199,.3);animation:pulse 2s ease-out infinite}
-  .scan-anim::after{animation-delay:1s}
-  @keyframes pulse{0%{transform:scale(.85);opacity:.8}100%{transform:scale(1.45);opacity:0}}
-  .scan-card h1{font-size:clamp(28px,5vw,42px)}
-  .progress{height:12px;border-radius:999px;background:rgba(22,40,58,.08);overflow:hidden;margin:20px auto 8px;max-width:540px}
-  .progress > i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .45s ease}
-  .scan-meta{display:flex;justify-content:space-between;max-width:540px;margin:0 auto 18px;font-size:12px;color:var(--dim)}
-  .scan-steps{display:flex;justify-content:center;gap:7px;flex-wrap:wrap;margin:18px auto 4px;max-width:620px}
-  .scan-steps span{font-size:11.5px;color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:4px 10px;background:rgba(255,255,254,.6);transition:.25s}
-  .scan-steps span.active{color:var(--accent);border-color:rgba(21,89,199,.4);background:var(--soft);font-weight:700}
-  .scan-steps span.done{color:var(--accent2);border-color:rgba(14,159,138,.35);background:rgba(14,159,138,.07)}
-  .result-head{padding-bottom:20px}
-  .result-head h1{font-size:clamp(28px,5vw,42px);margin-bottom:8px}
-  .result-head .lead{margin-bottom:16px}
-  .count-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-  .count{display:inline-flex;align-items:baseline;gap:6px;border:1px solid var(--line);border-radius:999px;padding:6px 13px;background:rgba(255,255,254,.7);font-size:12px;color:var(--dim)}
-  .count b{font-size:18px;line-height:1;font-family:"SF Mono",ui-monospace,menlo,monospace}
-  .count.red b{color:var(--red)} .count.yellow b{color:var(--yellow)} .count.green b{color:var(--green)}
-  .handled-count{margin-left:auto;font-size:12px;color:var(--dim)}
-  .handled-count b{color:var(--ink)}
-  .demo-banner{display:flex;gap:8px;align-items:flex-start;margin-top:17px;padding:10px 12px;border:1px dashed rgba(22,40,58,.18);border-radius:10px;background:rgba(255,255,254,.6);font-size:12px;color:var(--dim);line-height:1.6}
-  .risk{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--dim);border-radius:14px;padding:18px 20px 16px;margin-bottom:12px;box-shadow:0 8px 24px rgba(22,40,58,.045);transition:opacity .2s}
-  .risk.red{border-left-color:var(--red)} .risk.yellow{border-left-color:var(--yellow)} .risk.green{border-left-color:var(--green)}
+  .btn.ghost{background:rgba(255,255,254,.75);border:1px solid var(--line);color:var(--ink);font-weight:600}
+  .btn.ghost:hover{border-color:rgba(21,89,199,.35);color:var(--accent)}
+  .btn.small{padding:7px 12px;font-size:12px;border-radius:9px}
+  .btn.link{background:none;border:none;color:var(--accent);padding:0;font-size:12.5px;font-weight:700}
+  .btn.link:hover{text-decoration:underline;transform:none}
+  .btn.on-dark{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);color:#fff}
+  .btn.on-dark:hover{border-color:rgba(255,255,255,.32);color:#fff}
+  .tag-row{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}
+  .tag{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;line-height:1.4;border-radius:999px;padding:4px 9px;background:rgba(21,89,199,.08);color:var(--accent);border:1px solid rgba(21,89,199,.08);white-space:nowrap}
+  .tag.teal{background:rgba(14,159,138,.08);color:#0b7f70;border-color:rgba(14,159,138,.12)}
+  .tag.amber{background:rgba(180,83,9,.08);color:#9a4a0a;border-color:rgba(180,83,9,.12)}
+  .tag.red{background:rgba(192,57,43,.08);color:#a93226;border-color:rgba(192,57,43,.12)}
+  .tag.green{background:rgba(47,143,91,.09);color:#27794d;border-color:rgba(47,143,91,.12)}
+  .tag.purple{background:rgba(109,40,217,.08);color:#5b21b6;border-color:rgba(109,40,217,.12)}
+  .tag.dark{background:rgba(20,40,58,.07);color:var(--dim);border-color:rgba(20,40,58,.08)}
+  .tag.outline{background:transparent;color:var(--dim);border-color:var(--line)}
+  .demo-note{display:flex;align-items:flex-start;gap:8px;font-size:11.5px;color:var(--dim);background:rgba(255,255,254,.62);border:1px dashed rgba(20,40,58,.18);border-radius:10px;padding:8px 10px;line-height:1.6}
+  .info-dot{display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;border-radius:50%;background:rgba(21,89,199,.12);color:var(--accent);font-size:9px;font-weight:800;font-family:"SF Mono",ui-monospace,monospace;flex-shrink:0;margin-top:3px}
+  .score-card{background:radial-gradient(circle at 85% 0%,rgba(62,199,176,.17),transparent 55%),var(--dark);color:#fff;border-color:rgba(255,255,255,.09);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:360px}
+  .score-card .card-kicker{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.55);margin-bottom:10px}
+  .score-ring{position:relative;width:188px;height:188px;flex-shrink:0}
+  .score-ring svg{width:100%;height:100%;display:block}
+  .score-ring .ring-track{fill:none;stroke:rgba(255,255,255,.09);stroke-width:10}
+  .score-ring .ring-fill{fill:none;stroke-width:10;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:var(--offset);animation:ring-in 1.25s cubic-bezier(.2,.7,.2,1) both}
+  @keyframes ring-in{from{stroke-dashoffset:100}to{stroke-dashoffset:var(--offset)}}
+  .ring-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .ring-num{font-size:46px;line-height:1;font-weight:800;letter-spacing:-.04em;color:#fff}
+  .ring-sub{font-size:11px;color:rgba(255,255,255,.5);margin-top:4px}
+  .score-label{font-size:14px;font-weight:700;color:#f2b25c;margin-top:10px}
+  .score-meta{display:flex;gap:7px;flex-wrap:wrap;justify-content:center;margin-top:10px}
+  .score-card .tag{background:rgba(255,255,255,.07);color:rgba(255,255,255,.68);border-color:rgba(255,255,255,.1)}
+  .score-card .tag.green{background:rgba(62,199,176,.13);color:#8ee7d7;border-color:rgba(62,199,176,.18)}
+  .score-bars{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;width:100%;margin-top:20px;border-top:1px solid rgba(255,255,255,.09);padding-top:14px}
+  .score-bars div{text-align:center}
+  .score-bars b{display:block;font-size:18px;line-height:1.1;color:#fff}
+  .score-bars span{font-size:10.5px;color:rgba(255,255,255,.5)}
+  .stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:15px 17px;box-shadow:0 8px 20px rgba(20,40,58,.035)}
+  .stat-k{display:block;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+  .stat b{display:block;font-size:26px;line-height:1.2;letter-spacing:-.03em;color:var(--ink);margin-top:4px}
+  .stat-u{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+  .stat.red b{color:var(--red)} .stat.amber b{color:var(--amber)} .stat.green b{color:var(--green)}
+  .two-col{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:16px;align-items:start;margin-bottom:16px}
+  .priority-item{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1px solid var(--line);border-radius:12px;padding:10px 11px;background:rgba(255,255,254,.72);cursor:pointer;font-family:inherit;color:var(--ink);margin-bottom:8px;transition:.18s}
+  .priority-item:hover{border-color:rgba(21,89,199,.35);transform:translateY(-1px);box-shadow:0 8px 18px rgba(20,40,58,.06)}
+  .priority-item:last-child{margin-bottom:0}
+  .priority-main{flex:1;min-width:0}
+  .priority-title{display:block;font-size:13px;font-weight:700;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .priority-meta{display:block;font-size:11px;color:var(--dim);margin-top:2px}
+  .priority-arrow{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:rgba(21,89,199,.07);color:var(--accent);flex-shrink:0}
+  .priority-arrow svg{width:12px;height:12px}
+  .dist-row{margin-bottom:14px}
+  .dist-row:last-child{margin-bottom:0}
+  .dist-top{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--dim);margin-bottom:6px}
+  .dist-top b{color:var(--ink);font-size:12px}
+  .dist-bar{height:8px;border-radius:999px;background:rgba(20,40,58,.07);overflow:hidden}
+  .dist-bar i{display:block;height:100%;border-radius:999px;transition:width .5s ease}
+  .dist-row:nth-child(1) .dist-bar i{background:linear-gradient(90deg,#1559c7,#5cb3ff)}
+  .dist-row:nth-child(2) .dist-bar i{background:linear-gradient(90deg,#b45309,#f0b35a)}
+  .dist-row:nth-child(3) .dist-bar i{background:linear-gradient(90deg,#6d28d9,#a78bfa)}
+  .device-name{font-size:24px;font-weight:800;letter-spacing:-.02em;margin-bottom:2px}
+  .device-meta{font-size:12px;color:var(--dim);margin-bottom:10px}
+  .device-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+  .device-grid .item{border:1px solid var(--line);border-radius:10px;padding:9px 10px;background:rgba(20,40,58,.02)}
+  .device-grid .item span{display:block;font-size:10px;color:var(--muted);letter-spacing:.08em}
+  .device-grid .item b{display:block;font-size:12.5px;color:var(--ink);margin-top:2px}
+  .feature-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  .feature{border:1px solid var(--line);border-radius:12px;padding:12px 13px;background:rgba(20,40,58,.02)}
+  .feature .num{font-family:"SF Mono",ui-monospace,menlo,monospace;font-size:10px;color:var(--accent);font-weight:700;letter-spacing:.06em;margin-bottom:5px}
+  .feature h3{font-size:12.5px;line-height:1.35;margin-bottom:3px}
+  .feature p{font-size:11px;line-height:1.55;color:var(--dim)}
+  .knowledge-mini{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .knowledge-mini .item{border:1px solid var(--line);border-radius:12px;padding:13px 14px;background:rgba(255,255,254,.7);cursor:pointer;transition:.18s}
+  .knowledge-mini .item:hover{border-color:rgba(21,89,199,.3);transform:translateY(-1px)}
+  .knowledge-mini h3{font-size:12.5px;margin:7px 0 4px}
+  .knowledge-mini p{font-size:11px;color:var(--dim);line-height:1.55}
+  .report-head{background:radial-gradient(circle at 90% 0%,rgba(62,199,176,.18),transparent 55%),var(--dark);color:#fff;border-color:rgba(255,255,255,.09);display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;padding:28px 30px}
+  .report-head .eyebrow{color:#7fe7d6}
+  .report-head h1{font-size:clamp(28px,4vw,40px);color:#fff;margin-bottom:6px}
+  .report-head .lead{color:rgba(255,255,255,.62);margin-bottom:10px}
+  .report-head .tag{background:rgba(255,255,255,.07);color:rgba(255,255,255,.68);border-color:rgba(255,255,255,.1)}
+  .report-head .tag.red{background:rgba(192,57,43,.2);color:#ffb4aa;border-color:rgba(192,57,43,.25)}
+  .report-head .tag.amber{background:rgba(180,83,9,.2);color:#ffd29a;border-color:rgba(180,83,9,.25)}
+  .report-head .tag.green{background:rgba(47,143,91,.2);color:#a8e6c4;border-color:rgba(47,143,91,.25)}
+  .report-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+  .report-score{text-align:center;flex-shrink:0}
+  .report-score .score-ring{width:130px;height:130px}
+  .report-score .score-ring .ring-num{font-size:32px}
+  .report-score .score-ring .ring-sub{font-size:9px}
+  .report-score .score-label{font-size:12px;margin-top:6px;color:#f2b25c}
+  .filter-bar{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:14px}
+  .filter-btn{border:1px solid var(--line);background:rgba(255,255,254,.7);border-radius:999px;padding:7px 12px;font-size:12px;color:var(--dim);cursor:pointer;font-family:inherit;transition:.18s}
+  .filter-btn:hover{border-color:rgba(21,89,199,.3);color:var(--accent)}
+  .filter-btn.active{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+  .filter-count{font-family:"SF Mono",ui-monospace,monospace;font-size:10.5px;opacity:.75;margin-left:4px}
+  .risk{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--dim);border-radius:15px;padding:18px 20px 15px;margin-bottom:12px;box-shadow:0 8px 24px rgba(20,40,58,.045);transition:opacity .2s,transform .2s,box-shadow .2s}
+  .risk:hover{transform:translateY(-1px);box-shadow:0 12px 28px rgba(20,40,58,.07)}
+  .risk.red{border-left-color:var(--red)} .risk.yellow{border-left-color:var(--amber)} .risk.green{border-left-color:var(--green)}
   .risk.handled{opacity:.62}
-  .risk-head{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:8px}
-  .badge{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.06em;padding:2px 9px;border-radius:5px;color:#fff;line-height:1.6}
-  .badge.red{background:var(--red)} .badge.yellow{background:var(--yellow)} .badge.green{background:var(--green)}
-  .cat{font-size:13px;color:var(--dim)}
-  .risk-id{margin-left:auto;font-family:"SF Mono",ui-monospace,menlo,monospace;font-size:10.5px;color:rgba(22,40,58,.35);letter-spacing:.06em}
-  .risk p{font-size:14px;color:#34465a;margin:4px 0;line-height:1.7}
+  .risk-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+  .badge{display:inline-flex;align-items:center;justify-content:center;font-size:10.5px;font-weight:800;letter-spacing:.06em;padding:2px 8px;border-radius:5px;color:#fff;line-height:1.6}
+  .badge.red{background:var(--red)} .badge.yellow{background:var(--amber)} .badge.green{background:var(--green)}
+  .cat{font-size:12px;color:var(--dim)}
+  .risk-id{margin-left:auto;font-family:"SF Mono",ui-monospace,monospace;font-size:10px;color:rgba(20,40,58,.32);letter-spacing:.06em}
+  .risk-title{font-size:16px;line-height:1.35;margin:2px 0 6px;font-weight:750}
+  .risk-tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+  .risk p{font-size:13.4px;color:#34465a;line-height:1.72;margin:4px 0}
   .risk p b{color:var(--ink);font-weight:650}
-  .risk details{margin-top:8px;font-size:12.8px;color:var(--dim)}
-  .risk details summary{cursor:pointer;color:var(--accent);font-size:12.8px;outline:none}
-  .risk details p{margin-top:6px;font-size:12.8px;color:var(--dim)}
-  .risk-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:11px}
-  .risk-actions label{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--dim);cursor:pointer;margin:0}
+  .risk .plain-why{font-size:12.4px;color:#34465a;background:rgba(14,159,138,.06);border-left:3px solid var(--accent2);border-radius:0 8px 8px 0;padding:8px 10px;margin:9px 0 5px;line-height:1.6}
+  .risk details{margin-top:7px;font-size:12.2px;color:var(--dim)}
+  .risk details summary{cursor:pointer;color:var(--accent);font-size:12.2px;outline:none}
+  .risk details p{margin-top:6px;font-size:12.2px;color:var(--dim)}
+  .risk-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px}
+  .risk-actions label{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--dim);cursor:pointer;margin:0}
   .risk-actions input[type=checkbox]{width:auto;accent-color:var(--accent)}
-  .followup{margin-top:12px;padding:13px 14px;background:var(--soft);border:1px solid rgba(21,89,199,.10);border-radius:11px;font-size:13px}
+  .followup{margin-top:11px;padding:12px 13px;background:var(--soft);border:1px solid rgba(21,89,199,.1);border-radius:11px;font-size:12.5px}
   .followup[hidden]{display:none}
-  .followup-q{font-weight:650;color:var(--ink);margin-bottom:8px}
+  .followup-q{font-weight:650;color:var(--ink);margin-bottom:7px}
   .followup-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-  .followup select{padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:13px;background:#fff;color:var(--ink);font-family:inherit;min-width:150px}
-  .followup select:focus,.ai-explain-row input:focus{outline:2px solid rgba(21,89,199,.2);border-color:var(--accent)}
-  .ai-explain-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
-  .ai-explain-row input{flex:1;min-width:180px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:13px;background:#fff;color:var(--ink);font-family:inherit}
-  .ai-ans{margin-top:9px;font-size:12.8px;line-height:1.7;color:var(--ink);white-space:pre-line;display:none}
-  .ai-ans.show{display:block;background:rgba(255,255,254,.75);border-left:3px solid var(--accent2);border-radius:0 8px 8px 0;padding:8px 10px}
-  .ai-disclaimer{font-size:11.5px;color:var(--dim);margin-top:6px}
-  .result-actions{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:18px}
-  footer{text-align:center;font-size:11.5px;letter-spacing:.14em;color:var(--dim);margin-top:34px;padding-top:18px;border-top:1px solid var(--line)}
-  @media(max-width:760px){
-    .app{padding:14px 14px 56px}
-    .hero{padding:28px 20px 24px}
-    .card{padding:20px 18px}
-    .feature-grid{grid-template-columns:1fr}
-    .stat-row{grid-template-columns:1fr 1fr}
-    .stat-row .stat:last-child{grid-column:1 / -1}
-    .count-row{align-items:flex-start}
-    .handled-count{margin-left:0;width:100%}
+  .followup select,.followup input{padding:7px 9px;border:1px solid var(--line);border-radius:8px;font-size:12.5px;background:#fff;color:var(--ink);font-family:inherit}
+  .followup select{min-width:140px}
+  .followup select:focus,.followup input:focus{outline:2px solid rgba(21,89,199,.2);border-color:var(--accent)}
+  .ai-explain-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+  .ai-explain-row input{flex:1;min-width:160px}
+  .ai-ans{margin-top:8px;font-size:12.2px;line-height:1.65;color:var(--ink);white-space:pre-line;display:none}
+  .ai-ans.show{display:block;background:rgba(255,255,254,.75);border-left:3px solid var(--accent2);border-radius:0 8px 8px 0;padding:7px 9px}
+  .ai-disclaimer{font-size:10.5px;color:var(--muted);margin-top:5px}
+  .empty{color:var(--dim);font-size:13px;border:1px dashed var(--line);border-radius:12px;padding:24px 16px;text-align:center;background:rgba(255,255,254,.55)}
+  .priority-card{padding:18px 20px;border-left:4px solid var(--accent);margin-bottom:14px}
+  .priority-card h2{font-size:16px;margin-bottom:2px}
+  .priority-card .sub{font-size:11.5px;color:var(--dim);margin-bottom:10px}
+  .priority-list{display:flex;flex-direction:column;gap:7px}
+  .report-head + .filter-bar{margin-top:0}
+  .page-head{background:linear-gradient(135deg,rgba(21,89,199,.06),rgba(14,159,138,.05));padding:30px 30px 26px}
+  .page-head h1{font-size:clamp(28px,4vw,42px)}
+  .trend-card{padding:24px 26px}
+  .trend-wrap{position:relative;width:100%;overflow-x:auto}
+  .trend-wrap svg{display:block;width:100%;min-width:520px;height:auto}
+  .trend-meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:11px;color:var(--dim);margin-top:4px}
+  .history-item{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:9px;background:rgba(255,255,254,.65);transition:.18s}
+  .history-item:hover{border-color:rgba(21,89,199,.25);transform:translateY(-1px)}
+  .history-item:last-child{margin-bottom:0}
+  .history-left{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .history-date{font-size:12px;color:var(--dim);min-width:74px}
+  .history-score{display:flex;align-items:baseline;gap:4px;min-width:72px}
+  .history-score b{font-size:22px;line-height:1;color:var(--ink)}
+  .history-score span{font-size:10px;color:var(--dim)}
+  .history-note{font-size:12px;color:var(--dim)}
+  .history-tags{display:flex;gap:6px;flex-wrap:wrap}
+  .knowledge-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+  .knowledge-card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:18px 18px 16px;box-shadow:0 8px 22px rgba(20,40,58,.04);transition:.18s}
+  .knowledge-card:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(20,40,58,.07)}
+  .knowledge-card .num{font-family:"SF Mono",ui-monospace,monospace;font-size:10px;color:var(--accent);font-weight:700;letter-spacing:.08em;margin-bottom:8px}
+  .knowledge-card h3{font-size:15px;line-height:1.35;margin:7px 0 6px}
+  .knowledge-card p{font-size:12px;color:var(--dim);line-height:1.65}
+  .terms-table{width:100%;border-collapse:collapse;font-size:12.5px}
+  .terms-table th,.terms-table td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  .terms-table th{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600}
+  .terms-table td:first-child{font-weight:700;color:var(--ink);white-space:nowrap}
+  .terms-table tr:last-child td{border-bottom:none}
+  .faq details{border:1px solid var(--line);border-radius:11px;padding:10px 12px;margin-bottom:8px;background:rgba(255,255,254,.65)}
+  .faq details:last-child{margin-bottom:0}
+  .faq summary{cursor:pointer;font-size:13px;font-weight:650;outline:none}
+  .faq details p{font-size:12.2px;color:var(--dim);margin-top:7px;line-height:1.65}
+  .scan-card{padding:48px 30px 38px;text-align:center}
+  .scan-visual{position:relative;width:92px;height:92px;margin:0 auto 18px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:linear-gradient(135deg,rgba(21,89,199,.1),rgba(14,159,138,.1));color:var(--accent)}
+  .scan-visual svg{width:34px;height:34px;position:relative;z-index:1}
+  .scan-visual::before,.scan-visual::after{content:"";position:absolute;inset:0;border-radius:50%;border:1px solid rgba(21,89,199,.28);animation:pulse-ring 2s ease-out infinite}
+  .scan-visual::after{animation-delay:1s}
+  @keyframes pulse-ring{0%{transform:scale(.86);opacity:.8}100%{transform:scale(1.5);opacity:0}}
+  .scan-card h1{font-size:clamp(28px,4vw,40px)}
+  .progress{height:11px;border-radius:999px;background:rgba(20,40,58,.08);overflow:hidden;margin:18px auto 8px;max-width:520px}
+  .progress > i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .45s ease}
+  .scan-meta{display:flex;justify-content:space-between;max-width:520px;margin:0 auto 16px;font-size:11px;color:var(--dim)}
+  .scan-steps{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin:14px auto 0;max-width:650px}
+  .scan-steps span{font-size:11px;color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:4px 9px;background:rgba(255,255,254,.6);transition:.25s}
+  .scan-steps span.active{color:var(--accent);border-color:rgba(21,89,199,.4);background:var(--soft);font-weight:700}
+  .scan-steps span.done{color:#0b7f70;border-color:rgba(14,159,138,.35);background:rgba(14,159,138,.07)}
+  .drawer{position:fixed;inset:0;z-index:100;display:none}
+  .drawer.open{display:block}
+  .drawer-overlay{position:absolute;inset:0;background:rgba(7,14,24,.55);backdrop-filter:blur(3px)}
+  .drawer-panel{position:absolute;top:0;right:0;height:100%;width:min(560px,100%);background:var(--card);box-shadow:-24px 0 70px rgba(0,0,0,.2);overflow-y:auto;padding:26px 26px 42px;animation:slide-in .3s cubic-bezier(.2,.7,.2,1) both}
+  @keyframes slide-in{from{transform:translateX(26px);opacity:0}to{transform:none;opacity:1}}
+  .drawer-close{position:absolute;top:16px;right:18px;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--dim);cursor:pointer;font-size:18px;line-height:1;z-index:2}
+  .drawer-close:hover{color:var(--accent);border-color:rgba(21,89,199,.3)}
+  .drawer-kicker{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700;margin-bottom:8px}
+  .drawer-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+  .drawer-title{font-size:24px;line-height:1.2;letter-spacing:-.02em;margin-bottom:8px}
+  .drawer-tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+  .detail-block{border-top:1px solid var(--line);padding-top:14px;margin-top:14px}
+  .detail-block h3{font-size:14px;margin-bottom:6px}
+  .detail-block p{font-size:13px;color:#34465a;line-height:1.75}
+  .detail-block ul,.detail-block ol{padding-left:20px;color:#34465a;font-size:13px;line-height:1.8}
+  .detail-block li{margin-bottom:4px}
+  .detail-callout{background:var(--soft);border-left:3px solid var(--accent2);border-radius:0 10px 10px 0;padding:10px 12px;font-size:12.5px;color:#34465a;margin-top:14px;line-height:1.65}
+  .drawer-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+  .footer{text-align:center;font-size:11px;letter-spacing:.14em;color:var(--muted);margin-top:26px;padding-top:16px;border-top:1px solid var(--line)}
+  .footer b{color:var(--dim);font-weight:600}
+  body.drawer-open{overflow:hidden}
+  .no-scroll{overflow:hidden}
+  @media(max-width:900px){
+    .hero-grid{grid-template-columns:1fr}
+    .two-col{grid-template-columns:1fr}
+    .knowledge-grid{grid-template-columns:1fr 1fr}
+    .stat-grid{grid-template-columns:1fr 1fr}
+    .knowledge-mini{grid-template-columns:1fr 1fr}
+  }
+  @media(max-width:640px){
+    .app{padding:12px 12px 50px}
+    .topbar{gap:8px;padding:8px 0 10px}
     .brand .name small{display:none}
-    .brand .name{font-size:16px}
-    .nav button{padding:6px 11px;font-size:12px}
-    .topbar{margin-bottom:18px}
+    .brand .name{font-size:15px}
+    .nav{order:3;width:100%;overflow-x:auto;flex-wrap:nowrap;padding-bottom:2px}
+    .nav button{white-space:nowrap;padding:6px 11px;font-size:12px}
+    .top-status{display:none}
+    .card{padding:18px 16px;border-radius:15px}
+    .hero{padding:24px 18px;min-height:auto}
     .hero-actions .btn{width:100%}
-    .scan-card{padding:38px 20px 32px}
-    .mini-stats{grid-template-columns:1fr 1fr}
-    .mini-stats .mini-stat:last-child{grid-column:1 / -1}
-    .result-head .lead{font-size:14px}
-    .risk{padding:15px 15px 14px}
-    .preview-head{flex-direction:column;gap:4px}
+    .score-card{padding:24px 18px;min-height:auto}
+    .stat-grid{grid-template-columns:1fr 1fr}
+    .feature-grid{grid-template-columns:1fr}
+    .knowledge-grid{grid-template-columns:1fr}
+    .knowledge-mini{grid-template-columns:1fr}
+    .device-grid{grid-template-columns:1fr}
+    .report-head{padding:22px 18px}
+    .report-score{width:100%;display:flex;flex-direction:column;align-items:center}
+    .risk{padding:15px 14px 13px}
+    .drawer-panel{width:100%;padding:22px 18px 36px}
+    .terms-table{min-width:520px}
+    .terms-wrap{overflow-x:auto}
+    .history-left{gap:8px}
+    .history-date{min-width:62px}
   }
   @media(prefers-reduced-motion:reduce){
     *{animation:none!important;transition:none!important}
@@ -160,73 +309,132 @@
 </style>
 </head>
 <body>
+<div class="bg-grid"></div>
+<div class="orb orb-a"></div>
+<div class="orb orb-b"></div>
+
 <div class="app">
   <header class="topbar">
     <a class="brand" href="#" data-nav="home">
       <span class="logo" aria-hidden="true">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4.7 6v5.2c0 4.5 3 8.2 7.3 9.6 4.3-1.4 7.3-5.1 7.3-9.6V6L12 3Z"/><path d="m8.8 11.8 2.1 2.1 4.3-4.3"/></svg>
       </span>
-      <span class="name">家庭安全体检<small>在线演示 · 示例数据</small></span>
+      <span class="name">家庭安全体检<small>V0.2 在线演示 · 示例数据</small></span>
     </a>
     <nav class="nav" aria-label="页面切换">
-      <button type="button" data-nav="home" class="active">首页</button>
-      <button type="button" data-nav="result">示例结果</button>
+      <button type="button" data-nav="home" class="active">概览</button>
+      <button type="button" data-nav="report">风险报告</button>
+      <button type="button" data-nav="history">历史</button>
+      <button type="button" data-nav="knowledge">安全知识</button>
     </nav>
+    <div class="top-status"><span class="pulse"></span>示例数据</div>
   </header>
 
   <main>
-    <!-- 首页 -->
+    <!-- 概览 -->
     <section id="view-home" class="view active">
-      <div class="card hero">
-        <div class="eyebrow"><span class="dot"></span>OPC 创业基础 · 产品演示</div>
-        <h1>你的机器现在<br><span class="grad">安不安全？</span></h1>
-        <p class="lead">把「安不安全、危险在哪、怎么改」翻成人话。点一下，看一份示例检测报告。</p>
-        <div class="hero-actions">
-          <button type="button" class="btn primary big" id="start-btn">开始检测</button>
-          <button type="button" class="btn ghost" id="sample-btn">直接看示例结果</button>
+      <div class="hero-grid">
+        <div class="card hero">
+          <div class="eyebrow"><span class="dot"></span>OPC 创业基础 · 产品演示</div>
+          <h1>家里那台 NAS，<br><span class="grad">现在安全吗？</span></h1>
+          <p class="lead">把「安不安全、危险在哪、怎么改」翻成人话。点一下，看一份完整的示例体检报告。</p>
+          <div class="hero-actions">
+            <button type="button" class="btn primary" id="start-btn">开始检测</button>
+            <button type="button" class="btn ghost" data-nav="report">查看风险报告</button>
+          </div>
+          <div class="tag-row">
+            <span class="tag">自动识别</span>
+            <span class="tag teal">人话解释</span>
+            <span class="tag purple">AI 追问</span>
+            <span class="tag amber">修复指引</span>
+            <span class="tag green">复查提醒</span>
+          </div>
+          <div class="demo-note"><span class="info-dot">i</span><span>在线演示版：不读取你的设备，不进行真实扫描，页面展示的是提前准备好的示例数据。</span></div>
         </div>
-        <div class="demo-note"><span class="info-dot">i</span><span>在线演示版：不读取你的设备，不进行真实扫描，页面展示的是提前准备好的示例数据。</span></div>
+        <div class="card score-card">
+          <div class="card-kicker">本次安全评分</div>
+          <div class="score-ring" data-score-ring></div>
+          <div class="score-label" data-score-label>需关注</div>
+          <div class="score-meta">
+            <span class="tag green">较上次 <b data-score-delta>+4</b></span>
+            <span class="tag">示例数据</span>
+          </div>
+          <div class="score-bars">
+            <div><b id="home-high">3</b><span>高危</span></div>
+            <div><b id="home-medium">4</b><span>需关注</span></div>
+            <div><b id="home-low">0</b><span>正常</span></div>
+          </div>
+        </div>
       </div>
 
-      <div class="stat-row">
-        <div class="stat red"><b>3</b><span>条红色高风险</span></div>
-        <div class="stat yellow"><b>4</b><span>条黄色需关注</span></div>
-        <div class="stat"><b>3</b><span>个核心功能</span></div>
+      <div class="stat-grid">
+        <div class="stat"><span class="stat-k">风险总数</span><b id="home-total">7</b><span class="stat-u">本次体检</span></div>
+        <div class="stat red"><span class="stat-k">高危</span><b id="home-high-2">3</b><span class="stat-u">建议先处理</span></div>
+        <div class="stat amber"><span class="stat-k">需关注</span><b id="home-medium-2">4</b><span class="stat-u">有空再改</span></div>
+        <div class="stat green"><span class="stat-k">已处理</span><b id="home-handled">0</b><span class="stat-u">本次标记</span></div>
       </div>
 
-      <h2 class="section-title"><span class="bar"></span>这份报告会告诉你</h2>
-      <p class="section-sub">不堆术语，先讲后果，再给动作。</p>
-      <div class="feature-grid">
-        <div class="feature"><div class="num">01</div><h3>直白风险体检</h3><p>按红黄绿分级，每条先讲「会发生什么」，再告诉你下一步。</p></div>
-        <div class="feature"><div class="num">02</div><h3>AI 追问解读</h3><p>对高风险项追问一到两个问题，回答后给出判断。演示版为预设回答。</p></div>
-        <div class="feature"><div class="num">03</div><h3>人话修复指引</h3><p>每条风险给一个明确动作，术语折叠在「展开看原理」里。</p></div>
+      <div class="two-col">
+        <div class="card">
+          <div class="card-head">
+            <h2>先看这几条</h2>
+            <button type="button" class="btn link" data-nav="report">完整报告</button>
+          </div>
+          <div id="home-priority"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2>风险分布</h2><span class="tag">按类型</span></div>
+          <div id="home-distribution"></div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <div class="card-head"><h2>设备与检测</h2><span class="tag teal">示例设备</span></div>
+          <div class="device-name">demo-nas</div>
+          <div class="device-meta">家庭 NAS · 局域网 · 最近一次检测 2026-12-23</div>
+          <div class="tag-row">
+            <span class="tag">NAS</span>
+            <span class="tag teal">Ubuntu 24.04 LTS</span>
+            <span class="tag purple">192.168.1.20</span>
+            <span class="tag green">在线</span>
+            <span class="tag outline">示例数据</span>
+          </div>
+          <div class="device-grid">
+            <div class="item"><span>检测方式</span><b>本机只读采集</b></div>
+            <div class="item"><span>最近检测</span><b>2026-12-23</b></div>
+            <div class="item"><span>端口发现</span><b>5 个对外监听</b></div>
+            <div class="item"><span>账号风险</span><b>2 项待处理</b></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2>安全能力</h2><span class="tag">4 项</span></div>
+          <div class="feature-grid">
+            <div class="feature"><div class="num">01</div><h3>直白风险体检</h3><p>先讲会发生什么，再讲为什么，最后给一个动作。</p></div>
+            <div class="feature"><div class="num">02</div><h3>AI 追问解读</h3><p>按结果追问 1 到 2 个问题，把静态清单变成对话。</p></div>
+            <div class="feature"><div class="num">03</div><h3>人话修复指引</h3><p>每条风险一个明确动作，术语放到折叠区。</p></div>
+            <div class="feature"><div class="num">04</div><h3>复查与历史</h3><p>标记已处理，保留历史评分与变化趋势。</p></div>
+          </div>
+        </div>
       </div>
 
       <div class="card">
-        <div class="preview-head">
-          <div>
-            <div class="eyebrow"><span class="dot"></span>示例报告</div>
-            <h3>一台示例 NAS 的检测结果</h3>
-          </div>
-          <span class="meta">demo-nas · Ubuntu 24.04 LTS</span>
+        <div class="card-head">
+          <h2>安全知识</h2>
+          <button type="button" class="btn link" data-nav="knowledge">全部知识</button>
         </div>
-        <div class="mini-stats">
-          <div class="mini-stat red"><b>3</b><span>红色高风险</span></div>
-          <div class="mini-stat yellow"><b>4</b><span>黄色需关注</span></div>
-          <div class="mini-stat"><b>7</b><span>示例风险</span></div>
+        <div class="knowledge-mini">
+          <div class="item" data-nav="knowledge"><span class="tag">基础</span><h3>什么是端口映射</h3><p>为什么把 NAS 暴露到公网，等于给陌生人留了一扇门。</p></div>
+          <div class="item" data-nav="knowledge"><span class="tag teal">账号</span><h3>SSH 为什么要用密钥</h3><p>密码可以被反复猜，密钥登录更难被暴力尝试。</p></div>
+          <div class="item" data-nav="knowledge"><span class="tag amber">权限</span><h3>为什么不建议直接用 root</h3><p>root 是最高权限，一旦被登录，整台机器都由别人决定。</p></div>
         </div>
-        <div class="mini-risk">
-          <span class="badge red">红</span>
-          <div><b>端口暴露 · 22</b><p>如果做了端口映射，互联网上的人可以直接连上这台机器的 22 端口，看到或操作后面运行的服务。</p></div>
-        </div>
-        <div class="preview-foot"><button type="button" class="btn ghost small" id="sample-btn-2">查看完整示例结果</button></div>
       </div>
     </section>
 
-    <!-- 检测进行 -->
+    <!-- 检测中 -->
     <section id="view-scan" class="view" aria-live="polite">
       <div class="card scan-card">
-        <div class="scan-anim" aria-hidden="true">
+        <div class="scan-visual" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4.7 6v5.2c0 4.5 3 8.2 7.3 9.6 4.3-1.4 7.3-5.1 7.3-9.6V6L12 3Z"/><path d="M12 8v4l2.5 1.5"/></svg>
         </div>
         <h1>正在检测</h1>
@@ -244,30 +452,128 @@
       </div>
     </section>
 
-    <!-- 结果 -->
-    <section id="view-result" class="view">
-      <div class="card result-head">
-        <div class="eyebrow"><span class="dot"></span>示例检测结果</div>
-        <h1>发现 <span id="risk-total">7</span> 条风险</h1>
-        <p class="lead" id="result-meta">demo-nas · Ubuntu 24.04 LTS · 示例数据</p>
-        <div class="count-row">
-          <div class="count red"><b id="cnt-red">3</b><span>红 · 高风险</span></div>
-          <div class="count yellow"><b id="cnt-yellow">4</b><span>黄 · 需关注</span></div>
-          <div class="count green"><b id="cnt-green">0</b><span>绿 · 正常</span></div>
-          <span class="handled-count">已处理 <b id="handled-count">0</b> / <span id="risk-total-2">7</span></span>
+    <!-- 风险报告 -->
+    <section id="view-report" class="view">
+      <div class="card report-head">
+        <div class="report-main">
+          <div class="eyebrow"><span class="dot"></span>风险报告</div>
+          <h1>本次体检发现 <span id="report-total">7</span> 条风险</h1>
+          <p class="lead">demo-nas · Ubuntu 24.04 LTS · 2026-12-23 · 示例数据</p>
+          <div class="tag-row">
+            <span class="tag red">高危 <b id="cnt-red">3</b></span>
+            <span class="tag amber">需关注 <b id="cnt-yellow">4</b></span>
+            <span class="tag green">正常 <b id="cnt-green">0</b></span>
+            <span class="tag">已处理 <b id="handled-count">0</b> / <span id="risk-total-2">7</span></span>
+          </div>
+          <div class="report-actions">
+            <button type="button" class="btn primary small" id="rescan-btn">重新检测</button>
+            <button type="button" class="btn on-dark small" id="print-btn">打印报告</button>
+            <button type="button" class="btn on-dark small" data-nav="home">返回概览</button>
+          </div>
         </div>
-        <div class="demo-banner"><span class="info-dot">i</span><span>这是示例数据，不会访问你的设备。点击风险卡上的「AI 解读」可以看演示版的追问流程；回答只在本页内生效。</span></div>
-        <div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap">
-          <button type="button" class="btn ghost small" id="rescan-btn">重新检测</button>
-          <button type="button" class="btn ghost small" data-nav="home">返回首页</button>
+        <div class="report-score">
+          <div class="score-ring small" data-score-ring></div>
+          <div class="score-label" data-score-label>需关注</div>
         </div>
       </div>
+
+      <div class="filter-bar" id="filter-bar"></div>
+      <div id="report-priority"></div>
       <div id="result-risks"></div>
-      <div class="ai-disclaimer">演示说明：AI 解读与追问为页面内预设逻辑，不调用真实模型；正式产品可接入自有 API Key 或中转站。</div>
+    </section>
+
+    <!-- 历史 -->
+    <section id="view-history" class="view">
+      <div class="card page-head">
+        <div class="eyebrow"><span class="dot"></span>历史记录</div>
+        <h1>最近 <span id="history-count">4</span> 次体检</h1>
+        <p class="lead">从 55 分到 67 分，能看到修复在生效。示例数据用于展示趋势与复查节奏。</p>
+        <div class="tag-row">
+          <span class="tag teal">评分趋势</span>
+          <span class="tag green">持续上升</span>
+          <span class="tag">复查提醒</span>
+          <span class="tag outline">示例数据</span>
+        </div>
+      </div>
+      <div class="card trend-card">
+        <div class="card-head"><h2>安全评分趋势</h2><span class="tag green">较首次 +12</span></div>
+        <div class="trend-wrap" id="trend-chart"></div>
+      </div>
+      <div class="two-col">
+        <div class="card">
+          <div class="card-head"><h2>复查提醒</h2><span class="tag amber">7 天后</span></div>
+          <p style="font-size:13px;color:var(--dim);line-height:1.75">建议 7 天后重新检测一次。重点确认 22 端口是否还暴露在公网，以及 SSH 是否已经改成只接受密钥登录。</p>
+          <div class="tag-row"><span class="tag">复查清单</span><span class="tag teal">端口映射</span><span class="tag purple">密钥登录</span></div>
+          <button type="button" class="btn ghost small" data-nav="report">查看本次报告</button>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2>风险变化</h2><span class="tag green">红色减少</span></div>
+          <div class="dist-row"><div class="dist-top"><span>红色高危</span><b>5 → 3</b></div><div class="dist-bar"><i style="width:60%"></i></div></div>
+          <div class="dist-row"><div class="dist-top"><span>黄色需关注</span><b>3 → 4</b></div><div class="dist-bar"><i style="width:80%"></i></div></div>
+          <div class="dist-row"><div class="dist-top"><span>安全评分</span><b>55 → 67</b></div><div class="dist-bar"><i style="width:67%"></i></div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>历史体检</h2><span class="tag">最近优先</span></div>
+        <div id="history-list"></div>
+      </div>
+    </section>
+
+    <!-- 安全知识 -->
+    <section id="view-knowledge" class="view">
+      <div class="card page-head">
+        <div class="eyebrow"><span class="dot"></span>安全知识</div>
+        <h1>把术语翻译成人话</h1>
+        <p class="lead">不要求你懂所有原理，只要求你知道该看什么、点哪里、改完怎么复查。</p>
+        <div class="tag-row">
+          <span class="tag">基础</span>
+          <span class="tag teal">账号</span>
+          <span class="tag amber">端口</span>
+          <span class="tag purple">权限</span>
+          <span class="tag green">系统更新</span>
+        </div>
+      </div>
+      <div class="knowledge-grid">
+        <div class="knowledge-card"><div class="num">01 / 基础</div><div class="tag-row"><span class="tag">端口映射</span><span class="tag outline">3 分钟</span></div><h3>什么是端口映射</h3><p>把家里的端口送到公网，相当于给陌生人留了一扇门。不需要外网访问的服务，就不要映射。</p></div>
+        <div class="knowledge-card"><div class="num">02 / 账号</div><div class="tag-row"><span class="tag teal">SSH</span><span class="tag outline">5 分钟</span></div><h3>为什么 SSH 要用密钥</h3><p>密码可以被反复猜；密钥几乎猜不中。能用密钥登录，就不要再开密码登录。</p></div>
+        <div class="knowledge-card"><div class="num">03 / 权限</div><div class="tag-row"><span class="tag purple">root</span><span class="tag outline">4 分钟</span></div><h3>为什么不建议直接用 root</h3><p>root 是最高权限。允许它从外网登录，等于把整台机器的最高权限挂在门口。</p></div>
+        <div class="knowledge-card"><div class="num">04 / 网络</div><div class="tag-row"><span class="tag amber">局域网</span><span class="tag outline">4 分钟</span></div><h3>公网和局域网差在哪</h3><p>0.0.0.0 或 :: 往往意味着所有网卡都能访问；192.168 开头通常只是家里的局域网。</p></div>
+        <div class="knowledge-card"><div class="num">05 / 权限</div><div class="tag-row"><span class="tag">家人账号</span><span class="tag outline">3 分钟</span></div><h3>为什么不要全家共用管理员</h3><p>一个人被入侵，全家都受影响。给家人开普通账号，把管理员账号留在自己手里。</p></div>
+        <div class="knowledge-card"><div class="num">06 / 系统</div><div class="tag-row"><span class="tag green">更新</span><span class="tag outline">5 分钟</span></div><h3>系统版本为什么重要</h3><p>系统太旧，官方补丁可能已经停了。已知漏洞会一直留着，检查更新是最便宜的修复。</p></div>
+      </div>
+      <div class="card terms-wrap">
+        <div class="card-head"><h2>术语翻译</h2><span class="tag">看懂报告</span></div>
+        <table class="terms-table">
+          <thead><tr><th>术语</th><th>人话翻译</th></tr></thead>
+          <tbody>
+            <tr><td>端口映射</td><td>把家里的某个门，直接连到公网上。不需要外部访问时，不要开。</td></tr>
+            <tr><td>SSH</td><td>远程登录这台机器的方式。能改成密钥登录，就别用密码。</td></tr>
+            <tr><td>root</td><td>系统里权限最高的账号。尽量不要让它从外网直接登录。</td></tr>
+            <tr><td>0.0.0.0</td><td>这台机器所有网卡都在监听，不只是本机能访问。</td></tr>
+            <tr><td>局域网</td><td>只在家里的网络里能访问，比如 192.168 开头的地址。</td></tr>
+            <tr><td>复查</td><td>改完之后再检测一次，确认风险等级真的降下来了。</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card faq">
+        <div class="card-head"><h2>常见问题</h2><span class="tag">新手</span></div>
+        <details><summary>检测会不会读取我的文件？</summary><p>示例版不会读取任何设备；真实版只读本机端口、SSH 配置、远程工具和系统版本，不读取文件内容。</p></details>
+        <details><summary>为什么有的风险是黄色，有的是红色？</summary><p>红色通常意味着可能被直接登录或被最高权限访问；黄色表示需要关注，但风险取决于你的实际使用场景。</p></details>
+        <details><summary>改完以后怎么确认有效？</summary><p>重新检测一次，看对应风险是否降级或消失；也可以把这条标记为已处理，再对照复查清单。</p></details>
+      </div>
     </section>
   </main>
 
-  <footer>家庭安全体检 · 在线演示版 · 子谦国际 OPC 创业基础</footer>
+  <footer class="footer"><b>家庭安全体检</b> · V0.2 在线演示版 · 子谦国际 OPC 创业基础</footer>
+</div>
+
+<!-- 风险详情抽屉 -->
+<div class="drawer" id="drawer" aria-hidden="true">
+  <div class="drawer-overlay" data-close-drawer></div>
+  <aside class="drawer-panel" role="dialog" aria-modal="true" aria-label="风险详情">
+    <button type="button" class="drawer-close" data-close-drawer aria-label="关闭">×</button>
+    <div id="drawer-content"></div>
+  </aside>
 </div>
 
 <script>
@@ -276,64 +582,99 @@
 
   const SAMPLE_RISKS = [
     {
-      id: 1, level: "red", baseLevel: "red", category: "端口暴露",
+      id: 1, title: "22 端口对外监听", level: "red", baseLevel: "red", category: "端口暴露",
+      impact: "外网可达", difficulty: "中", time: "5 分钟",
       consequence: "你家的网络里（如果做了端口映射，就是整个互联网）有人能直接连上这台机器的 22 端口，看到或操作后面运行的服务。",
       reason: "这个端口监听在 0.0.0.0:22，不只是本机自己能访问。",
       action: "如果这个端口不需要别的设备访问，就把对应服务关掉；需要的话，不要在路由器上给它做端口映射，并确认只对可信设备开放。",
       principle: "监听在 0.0.0.0 或非回环地址，意味着同一网络内的其他设备可以发起连接；若路由器把它映射到公网，就是全网可达。",
+      effects: ["设备被远程登录", "文件被读取或修改", "后续服务被接管"],
+      steps: ["确认路由器是否给 22 端口做了映射", "不需要外部访问就关闭映射", "需要访问时只允许可信设备，并改用密钥登录"],
       ai: { question: "这个端口平时会从家里以外的地方访问吗？", options: ["会", "不会", "不确定"] }
     },
     {
-      id: 2, level: "yellow", baseLevel: "yellow", category: "端口暴露",
+      id: 2, title: "1716 端口对外监听", level: "yellow", baseLevel: "yellow", category: "端口暴露",
+      impact: "局域网可达", difficulty: "中", time: "5 分钟",
       consequence: "你家的网络里（如果做了端口映射，就是整个互联网）有人能直接连上这台机器的 1716 端口，看到或操作后面运行的服务。",
       reason: "这个端口监听在 :::1716，不只是本机自己能访问。",
       action: "如果这个端口不需要别的设备访问，就把对应服务关掉；需要的话，不要在路由器上给它做端口映射，并确认只对可信设备开放。",
       principle: "监听在 0.0.0.0 或非回环地址，意味着同一网络内的其他设备可以发起连接；若路由器把它映射到公网，就是全网可达。",
+      effects: ["同网络设备可访问", "服务被探测", "异常连接难排查"],
+      steps: ["确认 1716 对应哪个服务", "不需要就停止该服务", "只保留必要的监听地址"],
       ai: { question: "这个端口平时会从家里以外的地方访问吗？", options: ["会", "不会", "不确定"] }
     },
     {
-      id: 3, level: "yellow", baseLevel: "yellow", category: "端口暴露",
+      id: 3, title: "3080 管理页对外监听", level: "yellow", baseLevel: "yellow", category: "端口暴露",
+      impact: "局域网可达", difficulty: "低", time: "3 分钟",
       consequence: "你家的网络里（如果做了端口映射，就是整个互联网）有人能直接连上这台机器的 3080 端口，看到或操作后面运行的服务。",
       reason: "这个端口监听在 192.168.1.20:3080，不只是本机自己能访问。",
       action: "如果这个端口不需要别的设备访问，就把对应服务关掉；需要的话，不要在路由器上给它做端口映射，并确认只对可信设备开放。",
       principle: "监听在 0.0.0.0 或非回环地址，意味着同一网络内的其他设备可以发起连接；若路由器把它映射到公网，就是全网可达。",
+      effects: ["管理页面被同网络访问", "配置被误改", "信息暴露"],
+      steps: ["确认 3080 是否为管理页", "不需要时关闭服务", "只允许本机或可信设备访问"],
       ai: { question: "这个端口平时会从家里以外的地方访问吗？", options: ["会", "不会", "不确定"] }
     },
     {
-      id: 4, level: "yellow", baseLevel: "yellow", category: "端口暴露",
+      id: 4, title: "8000 服务对外监听", level: "yellow", baseLevel: "yellow", category: "端口暴露",
+      impact: "局域网可达", difficulty: "低", time: "3 分钟",
       consequence: "你家的网络里（如果做了端口映射，就是整个互联网）有人能直接连上这台机器的 8000 端口，看到或操作后面运行的服务。",
       reason: "这个端口监听在 192.168.1.20:8000，不只是本机自己能访问。",
       action: "如果这个端口不需要别的设备访问，就把对应服务关掉；需要的话，不要在路由器上给它做端口映射，并确认只对可信设备开放。",
       principle: "监听在 0.0.0.0 或非回环地址，意味着同一网络内的其他设备可以发起连接；若路由器把它映射到公网，就是全网可达。",
+      effects: ["调试页面暴露", "接口被探测", "数据被读取"],
+      steps: ["确认 8000 对应服务", "关闭调试或测试服务", "仅保留必要的访问来源"],
       ai: { question: "这个端口平时会从家里以外的地方访问吗？", options: ["会", "不会", "不确定"] }
     },
     {
-      id: 5, level: "yellow", baseLevel: "yellow", category: "端口暴露",
+      id: 5, title: "21118 未知服务对外监听", level: "yellow", baseLevel: "yellow", category: "端口暴露",
+      impact: "局域网可达", difficulty: "中", time: "5 分钟",
       consequence: "你家的网络里（如果做了端口映射，就是整个互联网）有人能直接连上这台机器的 21118 端口，看到或操作后面运行的服务。",
       reason: "这个端口监听在 :::21118，不只是本机自己能访问。",
       action: "如果这个端口不需要别的设备访问，就把对应服务关掉；需要的话，不要在路由器上给它做端口映射，并确认只对可信设备开放。",
       principle: "监听在 0.0.0.0 或非回环地址，意味着同一网络内的其他设备可以发起连接；若路由器把它映射到公网，就是全网可达。",
+      effects: ["未知服务暴露", "同网络可访问", "潜在漏洞"],
+      steps: ["确认 21118 对应进程", "不需要就停止", "确需保留时限制来源"],
       ai: { question: "这个端口平时会从家里以外的地方访问吗？", options: ["会", "不会", "不确定"] }
     },
     {
-      id: 6, level: "red", baseLevel: "red", category: "弱密码",
+      id: 6, title: "SSH 允许密码登录", level: "red", baseLevel: "red", category: "弱密码",
+      impact: "账号被猜", difficulty: "低", time: "10 分钟",
       consequence: "只要知道用户名，别人就能一遍遍猜你的密码；猜中就能登进来，看到或改掉你机器上的文件。",
       reason: "SSH 现在允许用密码登录（PasswordAuthentication yes）。",
       action: "把 SSH 改成只接受密钥登录：在 /etc/ssh/sshd_config 中写入 PasswordAuthentication no，然后重启 ssh 服务。",
       principle: "SSH 支持密码和密钥两种认证方式，密码可以被暴力尝试，密钥几乎不可被猜中。",
+      effects: ["密码被暴力尝试", "账号被登录", "文件被读取"],
+      steps: ["确认 SSH 是否允许密码登录", "改为只接受密钥登录", "重启 ssh 服务并验证"],
       ai: { question: "你的 SSH 现在用的是密码登录还是密钥登录？", options: ["只用密钥", "密码也开着", "不确定"] }
     },
     {
-      id: 7, level: "red", baseLevel: "red", category: "账号权限",
+      id: 7, title: "root 允许远程登录", level: "red", baseLevel: "red", category: "账号权限",
+      impact: "最高权限", difficulty: "中", time: "5 分钟",
       consequence: "别人可以直接用 root 账号登录，拿到这台机器的最高权限；一旦登进来，改什么都由他决定。",
       reason: "SSH 配置里 PermitRootLogin 是 yes。",
       action: "在 /etc/ssh/sshd_config 中把 PermitRootLogin 改成 no（或 prohibit-password），然后重启 ssh 服务。",
       principle: "root 是 Linux 的最高权限账号，允许它从远程登录等于把最高权限的入口暴露在外。",
+      effects: ["最高权限被获取", "系统被完全控制", "数据被篡改"],
+      steps: ["确认 PermitRootLogin 当前值", "改为 no 或 prohibit-password", "重启 ssh 服务并复查"],
       ai: { question: "你需要直接以 root 从外网登录吗？", options: ["不需要", "需要", "不确定"] }
     }
   ];
 
-  const state = { risks: clone(SAMPLE_RISKS), scanToken: 0 };
+  const HISTORY = [
+    { date: "2026-11-27", short: "11-27", score: 55, high: 5, medium: 3, note: "首次体检" },
+    { date: "2026-12-12", short: "12-12", score: 59, high: 4, medium: 3, note: "第二次体检" },
+    { date: "2026-12-18", short: "12-18", score: 63, high: 3, medium: 4, note: "V0.2 复查" },
+    { date: "2026-12-23", short: "12-23", score: 67, high: 3, medium: 4, note: "本次体检", current: true }
+  ];
+
+  const SERVICE_NAMES = { 22: "SSH", 1716: "未知服务", 3080: "管理页", 8000: "Web 服务", 21118: "未知服务" };
+  const PRINCIPLE_PLAIN = {
+    "端口暴露": "简单说：这个口子开着，同一网络甚至外网的人就可能连进来。",
+    "弱密码": "简单说：密码可以被反复猜，改成密钥登录会稳很多。",
+    "账号权限": "简单说：root 是最高权限，别让它从外网直接登录。"
+  };
+
+  const state = { risks: clone(SAMPLE_RISKS), scanToken: 0, filter: "all", view: "home" };
 
   function clone(x){ return JSON.parse(JSON.stringify(x)); }
   function sleep(ms){ return new Promise(function(resolve){ setTimeout(resolve, ms); }); }
@@ -343,40 +684,195 @@
       .replace(/"/g,"&quot;").replace(/'/g,"&#39;");
   }
   function levelLabel(level){ return level === "red" ? "红" : (level === "yellow" ? "黄" : "绿"); }
+  function currentLevel(r){ return r.level || r.baseLevel; }
+  function countLevels(){
+    var c = { red: 0, yellow: 0, green: 0 };
+    state.risks.forEach(function(r){ c[currentLevel(r)] += 1; });
+    return c;
+  }
+  function calcScore(){
+    var c = countLevels();
+    return Math.max(0, Math.min(100, 100 - c.red * 7 - c.yellow * 3));
+  }
+  function scoreLabel(score){
+    if (score >= 85) return "状态良好";
+    if (score >= 70) return "基本安全";
+    if (score >= 50) return "需关注";
+    return "高风险";
+  }
+  function scoreColor(score){
+    if (score >= 70) return "#3ec7b0";
+    if (score >= 50) return "#f2b25c";
+    return "#ff6b6b";
+  }
+  function ringHTML(score){
+    var offset = 100 - score;
+    var color = scoreColor(score);
+    return '<svg viewBox="0 0 120 120" aria-hidden="true">' +
+      '<circle class="ring-track" cx="60" cy="60" r="52"></circle>' +
+      '<circle class="ring-fill" cx="60" cy="60" r="52" pathLength="100" stroke="' + color + '" style="--offset:' + offset + '"></circle>' +
+      '</svg>' +
+      '<div class="ring-center"><span class="ring-num">' + score + '</span><span class="ring-sub">/ 100</span></div>';
+  }
+  function portTags(r){
+    if (r.category !== "端口暴露") return "";
+    var pm = (r.consequence || "").match(/(\d+)\s*端口/);
+    var port = pm ? pm[1] : "";
+    var rm = (r.reason || "").match(/监听在\s*(.+?):(\d+)/);
+    var host = rm ? rm[1] : "";
+    var scope = "";
+    if (host === "0.0.0.0" || host === "::" || host === "[::]") scope = "公网可能";
+    else if (/^10\./.test(host) || /^192\.168\./.test(host) || /^172\.(1[6-9]|2\d|3[0-1])\./.test(host)) scope = "局域网";
+    else if (/^127\./.test(host)) scope = "本机";
+    else if (host) scope = "其他地址";
+    var service = SERVICE_NAMES[port] || (port ? "未知服务" : "");
+    var html = "";
+    if (service) html += '<span class="tag">' + esc(service) + '</span>';
+    if (scope) html += '<span class="tag teal">' + esc(scope) + '</span>';
+    return html;
+  }
 
-  function showView(name){
-    document.querySelectorAll(".view").forEach(function(v){ v.classList.remove("active"); });
-    var el = document.getElementById("view-" + name);
-    if (el) el.classList.add("active");
-    document.querySelectorAll("[data-nav]").forEach(function(b){
-      b.classList.toggle("active", b.getAttribute("data-nav") === name);
+  function syncCurrentHistory(score){
+    var c = countLevels();
+    var cur = HISTORY[HISTORY.length - 1];
+    cur.score = score;
+    cur.high = c.red;
+    cur.medium = c.yellow;
+    cur.note = "本次体检";
+  }
+  function renderScoreRings(){
+    var score = calcScore();
+    syncCurrentHistory(score);
+    document.querySelectorAll("[data-score-ring]").forEach(function(el){
+      el.innerHTML = ringHTML(score);
     });
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    document.querySelectorAll("[data-score-label]").forEach(function(el){
+      el.textContent = scoreLabel(score);
+      el.style.color = scoreColor(score);
+    });
+    var prev = HISTORY[HISTORY.length - 2] ? HISTORY[HISTORY.length - 2].score : score;
+    var delta = score - prev;
+    document.querySelectorAll("[data-score-delta]").forEach(function(el){
+      el.textContent = (delta >= 0 ? "+" : "") + delta;
+    });
   }
-
-  function openHome(){
-    state.scanToken++;
-    history.replaceState(null, "", location.pathname + location.search);
-    showView("home");
+  function updateStats(){
+    var c = countLevels();
+    var handled = state.risks.filter(function(r){ return r.handled; }).length;
+    var map = {
+      "home-total": state.risks.length,
+      "home-high": c.red, "home-high-2": c.red,
+      "home-medium": c.yellow, "home-medium-2": c.yellow,
+      "home-low": c.green, "home-handled": handled,
+      "report-total": state.risks.length,
+      "cnt-red": c.red, "cnt-yellow": c.yellow, "cnt-green": c.green,
+      "handled-count": handled, "risk-total-2": state.risks.length
+    };
+    Object.keys(map).forEach(function(id){
+      var el = document.getElementById(id);
+      if (el) el.textContent = map[id];
+    });
   }
-
+  function renderHome(){
+    renderScoreRings();
+    updateStats();
+    renderHomePriority();
+    renderHomeDistribution();
+  }
+  function renderHomePriority(){
+    var box = document.getElementById("home-priority");
+    if (!box) return;
+    box.innerHTML = priorityHTML(state.risks, 3);
+  }
+  function renderHomeDistribution(){
+    var box = document.getElementById("home-distribution");
+    if (!box) return;
+    var counts = {};
+    state.risks.forEach(function(r){ counts[r.category] = (counts[r.category] || 0) + 1; });
+    var entries = Object.keys(counts).map(function(k){ return [k, counts[k]]; }).sort(function(a,b){ return b[1]-a[1]; });
+    if (!entries.length) { box.innerHTML = '<div class="empty">暂无风险类型数据。</div>'; return; }
+    var total = state.risks.length || 1;
+    box.innerHTML = entries.map(function(pair){
+      return '<div class="dist-row"><div class="dist-top"><span>' + esc(pair[0]) + '</span><b>' + pair[1] + ' 条</b></div><div class="dist-bar"><i style="width:' + Math.round(pair[1]/total*100) + '%"></i></div></div>';
+    }).join("");
+  }
+  function priorityHTML(risks, limit){
+    var order = { red: 3, yellow: 2, green: 1 };
+    var picks = risks.slice().sort(function(a,b){
+      return (order[currentLevel(b)] || 0) - (order[currentLevel(a)] || 0);
+    }).slice(0, limit);
+    if (!picks.length || currentLevel(picks[0]) === "green") return '<div class="empty">这次没有需要优先处理的高风险项。</div>';
+    return picks.map(function(r){
+      var lv = currentLevel(r);
+      return '<button type="button" class="priority-item" data-open-risk="' + r.id + '">' +
+        '<span class="badge ' + lv + '">' + levelLabel(lv) + '</span>' +
+        '<span class="priority-main"><span class="priority-title">' + esc(r.title) + '</span><span class="priority-meta">' + esc(r.category) + ' · ' + esc(r.impact) + ' · ' + esc(r.time) + '</span></span>' +
+        '<span class="priority-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span>' +
+        '</button>';
+    }).join("");
+  }
+  function renderReport(){
+    renderScoreRings();
+    updateStats();
+    renderFilterBar();
+    renderReportRisks();
+    renderReportPriority();
+  }
+  function renderReportPriority(){
+    var box = document.getElementById("report-priority");
+    if (!box) return;
+    if (state.filter !== "all") { box.innerHTML = ""; return; }
+    box.innerHTML = '<div class="card priority-card"><h2>先看这几条</h2><div class="sub">按等级从高到低取 3 条，点一条打开详情。</div>' + priorityHTML(state.risks, 3) + '</div>';
+  }
+  function renderFilterBar(){
+    var bar = document.getElementById("filter-bar");
+    if (!bar) return;
+    var c = countLevels();
+    var items = [
+      ["all", "全部", state.risks.length],
+      ["red", "高危", c.red],
+      ["yellow", "需关注", c.yellow],
+      ["green", "正常", c.green]
+    ];
+    bar.innerHTML = items.map(function(it){
+      return '<button type="button" class="filter-btn' + (state.filter === it[0] ? ' active' : '') + '" data-filter="' + it[0] + '">' + it[1] + '<span class="filter-count">' + it[2] + '</span></button>';
+    }).join("");
+  }
+  function renderReportRisks(){
+    var box = document.getElementById("result-risks");
+    if (!box) return;
+    var list = state.risks;
+    if (state.filter === "red" || state.filter === "yellow" || state.filter === "green") {
+      list = list.filter(function(r){ return currentLevel(r) === state.filter; });
+    }
+    box.innerHTML = list.length ? list.map(renderRisk).join("") : '<div class="empty">没有符合条件的风险。</div>';
+  }
   function renderRisk(r){
-    var level = r.level || r.baseLevel;
+    var lv = currentLevel(r);
+    var tags = portTags(r) +
+      '<span class="tag amber">' + esc(r.impact) + '</span>' +
+      '<span class="tag purple">修复难度 ' + esc(r.difficulty) + '</span>' +
+      '<span class="tag outline">预计 ' + esc(r.time) + '</span>';
     var options = (r.ai && r.ai.options ? r.ai.options : []).map(function(o){
       return '<option value="' + esc(o) + '">' + esc(o) + '</option>';
     }).join("");
-    return '<article class="risk ' + level + '" id="risk-' + r.id + '">' +
+    var plain = PRINCIPLE_PLAIN[r.category] || "";
+    return '<article class="risk ' + lv + '" id="risk-' + r.id + '">' +
       '<div class="risk-head">' +
-        '<span class="badge ' + level + '" data-badge>' + levelLabel(level) + '</span>' +
+        '<span class="badge ' + lv + '" data-badge>' + levelLabel(lv) + '</span>' +
         '<span class="cat">' + esc(r.category) + '</span>' +
         '<span class="risk-id">#' + String(r.id).padStart(2, "0") + '</span>' +
       '</div>' +
+      '<h3 class="risk-title">' + esc(r.title) + '</h3>' +
+      '<div class="risk-tags">' + tags + '</div>' +
       '<p><b>会发生什么：</b>' + esc(r.consequence) + '</p>' +
       '<p><b>为什么：</b><span data-reason>' + esc(r.reason) + '</span></p>' +
       '<p><b>下一步怎么办：</b>' + esc(r.action) + '</p>' +
+      (plain ? '<div class="plain-why"><b>一句话原理：</b>' + esc(plain) + '</div>' : '') +
       '<details><summary>展开看原理</summary><p>' + esc(r.principle) + '</p></details>' +
       '<div class="risk-actions">' +
         '<label><input type="checkbox" data-handled="' + r.id + '"> 已处理</label>' +
+        '<button type="button" class="btn small ghost" data-detail="' + r.id + '">查看详情</button>' +
         '<button type="button" class="btn small ghost" data-ai="' + r.id + '" aria-expanded="false">AI 解读</button>' +
       '</div>' +
       '<div class="followup" id="ai-' + r.id + '" hidden>' +
@@ -395,123 +891,154 @@
     '</article>';
   }
 
-  function renderResult(){
-    document.getElementById("risk-total").textContent = state.risks.length;
-    document.getElementById("risk-total-2").textContent = state.risks.length;
-    document.getElementById("result-meta").textContent = "demo-nas · Ubuntu 24.04 LTS · " + (state.risks.length ? "示例数据" : "暂无风险");
-    document.getElementById("result-risks").innerHTML = state.risks.map(renderRisk).join("");
-    updateCounts();
+  function renderHistory(){
+    var score = calcScore();
+    syncCurrentHistory(score);
+    document.getElementById("history-count").textContent = HISTORY.length;
+    renderTrend();
+    renderHistoryList();
   }
-
-  function updateCounts(){
-    var counts = { red: 0, yellow: 0, green: 0 };
-    state.risks.forEach(function(r){
-      var lv = r.level || r.baseLevel;
-      counts[lv] = (counts[lv] || 0) + 1;
+  function renderTrend(){
+    var box = document.getElementById("trend-chart");
+    if (!box) return;
+    var w = 640, h = 230, left = 52, right = 30, top = 26, bottom = 46;
+    var min = 50, max = 75;
+    var scores = HISTORY.map(function(x){ return x.score; });
+    min = Math.min(min, Math.min.apply(null, scores) - 3);
+    max = Math.max(max, Math.max.apply(null, scores) + 3);
+    var points = HISTORY.map(function(item, i){
+      var x = left + i * ((w - left - right) / (HISTORY.length - 1));
+      var y = top + (max - item.score) / (max - min) * (h - top - bottom);
+      return { x: x, y: y, item: item };
     });
-    document.getElementById("cnt-red").textContent = counts.red;
-    document.getElementById("cnt-yellow").textContent = counts.yellow;
-    document.getElementById("cnt-green").textContent = counts.green;
-    var handled = document.querySelectorAll("#result-risks [data-handled]:checked").length;
-    document.getElementById("handled-count").textContent = handled;
-  }
-
-  function showSampleResult(){
-    state.scanToken++;
-    state.risks = clone(SAMPLE_RISKS);
-    renderResult();
-    history.replaceState(null, "", location.pathname + location.search + "#result");
-    showView("result");
-  }
-
-  async function startScan(){
-    state.scanToken++;
-    var token = state.scanToken;
-    state.risks = clone(SAMPLE_RISKS);
-    history.replaceState(null, "", location.pathname + location.search + "#scan");
-    showView("scan");
-
-    var stepEl = document.getElementById("scan-step");
-    var bar = document.getElementById("progress-bar");
-    var percent = document.getElementById("scan-percent");
-    var stepSpans = Array.prototype.slice.call(document.querySelectorAll("#scan-steps span"));
-    stepSpans.forEach(function(s){ s.className = ""; });
-
-    var steps = [
-      { pct: 18, text: "检查端口" },
-      { pct: 40, text: "检查登录方式" },
-      { pct: 62, text: "检查远程入口" },
-      { pct: 82, text: "检查系统版本" },
-      { pct: 100, text: "生成报告" }
-    ];
-
-    for (var i = 0; i < steps.length; i++) {
-      if (token !== state.scanToken) return;
-      stepEl.textContent = steps[i].text;
-      bar.style.width = steps[i].pct + "%";
-      percent.textContent = steps[i].pct + "%";
-      stepSpans.forEach(function(s, idx){
-        s.className = idx < i ? "done" : (idx === i ? "active" : "");
-      });
-      await sleep(i === steps.length - 1 ? 450 : 620);
+    var line = points.map(function(p){ return p.x + "," + p.y; }).join(" ");
+    var area = "M" + points[0].x + "," + (h - bottom) + " L" + points.map(function(p){ return p.x + "," + p.y; }).join(" L") + " L" + points[points.length - 1].x + "," + (h - bottom) + " Z";
+    var grid = "";
+    for (var g = 0; g <= 3; g++) {
+      var gy = top + g * ((h - top - bottom) / 3);
+      grid += '<line x1="' + left + '" y1="' + gy + '" x2="' + (w - right) + '" y2="' + gy + '" stroke="rgba(20,40,58,.08)" stroke-width="1"/>';
     }
-    if (token !== state.scanToken) return;
-    stepSpans.forEach(function(s){ s.className = "done"; });
-    renderResult();
-    history.replaceState(null, "", location.pathname + location.search + "#result");
-    showView("result");
+    var labels = points.map(function(p){
+      return '<circle cx="' + p.x + '" cy="' + p.y + '" r="5" fill="#fff" stroke="' + (p.item.current ? "#0e9f8a" : "#1559c7") + '" stroke-width="3"/>' +
+        '<text x="' + p.x + '" y="' + (p.y - 13) + '" text-anchor="middle" font-size="11" font-weight="700" fill="#14283a">' + p.item.score + '</text>' +
+        '<text x="' + p.x + '" y="' + (h - 18) + '" text-anchor="middle" font-size="10" fill="#5f7488">' + esc(p.item.short) + '</text>';
+    }).join("");
+    box.innerHTML = '<svg viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="安全评分趋势">' +
+      '<defs><linearGradient id="trendFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0e9f8a" stop-opacity=".25"/><stop offset="100%" stop-color="#0e9f8a" stop-opacity="0"/></linearGradient></defs>' +
+      grid +
+      '<path d="' + area + '" fill="url(#trendFill)"/>' +
+      '<polyline points="' + line + '" fill="none" stroke="url(#trendLine)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<defs><linearGradient id="trendLine" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#1559c7"/><stop offset="100%" stop-color="#0e9f8a"/></linearGradient></defs>' +
+      labels +
+    '</svg>';
+  }
+  function renderHistoryList(){
+    var box = document.getElementById("history-list");
+    if (!box) return;
+    var items = HISTORY.slice().reverse();
+    box.innerHTML = items.map(function(item){
+      return '<div class="history-item">' +
+        '<div class="history-left">' +
+          '<span class="history-date">' + esc(item.date) + '</span>' +
+          '<span class="history-score"><b>' + item.score + '</b><span>/ 100</span></span>' +
+          '<span class="history-note">' + esc(item.note) + '</span>' +
+        '</div>' +
+        '<div class="history-tags">' +
+          (item.current ? '<span class="tag green">本次</span>' : '') +
+          '<span class="tag red">高危 ' + item.high + '</span>' +
+          '<span class="tag amber">需关注 ' + item.medium + '</span>' +
+          '<button type="button" class="btn small ghost" data-nav="report">查看报告</button>' +
+        '</div>' +
+      '</div>';
+    }).join("");
+  }
+
+  function renderScoreLabelOnly(){
+    var score = calcScore();
+    document.querySelectorAll("[data-score-label]").forEach(function(el){
+      el.textContent = scoreLabel(score);
+      el.style.color = scoreColor(score);
+    });
+  }
+
+  function updateAfterChange(){
+    var score = calcScore();
+    syncCurrentHistory(score);
+    renderScoreRings();
+    updateStats();
+    renderHomePriority();
+    renderHomeDistribution();
+    renderFilterBar();
+    renderReportPriority();
+    if (state.view === "history") renderHistory();
+  }
+
+  function openDrawer(id){
+    var r = state.risks.filter(function(x){ return String(x.id) === String(id); })[0];
+    if (!r) return;
+    var lv = currentLevel(r);
+    var tags = portTags(r) +
+      '<span class="tag amber">' + esc(r.impact) + '</span>' +
+      '<span class="tag purple">修复难度 ' + esc(r.difficulty) + '</span>' +
+      '<span class="tag outline">预计 ' + esc(r.time) + '</span>';
+    var effects = (r.effects || []).map(function(x){ return '<li>' + esc(x) + '</li>'; }).join("");
+    var steps = (r.steps || []).map(function(x){ return '<li>' + esc(x) + '</li>'; }).join("");
+    var plain = PRINCIPLE_PLAIN[r.category] || "";
+    document.getElementById("drawer-content").innerHTML =
+      '<div class="drawer-kicker">风险详情</div>' +
+      '<div class="drawer-head"><span class="badge ' + lv + '">' + levelLabel(lv) + '</span><span class="cat">' + esc(r.category) + '</span></div>' +
+      '<h2 class="drawer-title">' + esc(r.title) + '</h2>' +
+      '<div class="drawer-tags">' + tags + '</div>' +
+      '<div class="detail-block"><h3>会发生什么</h3><p>' + esc(r.consequence) + '</p></div>' +
+      '<div class="detail-block"><h3>为什么会这样</h3><p>' + esc(r.reason) + '</p></div>' +
+      '<div class="detail-block"><h3>可能影响</h3><ul>' + effects + '</ul></div>' +
+      '<div class="detail-block"><h3>修复路径</h3><ol>' + steps + '</ol></div>' +
+      '<div class="detail-block"><h3>一句话原理</h3><p>' + esc(plain) + '</p></div>' +
+      '<div class="detail-callout"><b>验证方式：</b>改完后点「重新检测」，看这条风险是否降级或消失；确认后把卡片标记为「已处理」。</div>' +
+      '<div class="drawer-actions"><button type="button" class="btn ghost small" data-close-drawer>关闭</button><button type="button" class="btn primary small" data-close-drawer>回到报告</button></div>';
+    document.getElementById("drawer").classList.add("open");
+    document.getElementById("drawer").setAttribute("aria-hidden", "false");
+    document.body.classList.add("drawer-open");
+  }
+  function closeDrawer(){
+    document.getElementById("drawer").classList.remove("open");
+    document.getElementById("drawer").setAttribute("aria-hidden", "true");
+    document.body.classList.remove("drawer-open");
   }
 
   function evaluate(r, answer){
     var base = r.baseLevel;
-    var msg;
+    if (answer === "不确定") {
+      if (r.category === "端口暴露") return { level: base, message: "无法确定：先检查路由器有没有给这个端口做端口映射；当前按" + (base === "red" ? "高风险" : "黄色") + "保留，确认后回来重新检测。" };
+      if (r.category === "弱密码") return { level: base, message: "无法确定：先确认 SSH 是否还允许密码登录；当前按高风险保留。" };
+      if (r.category === "账号权限") return { level: base, message: "无法确定：先确认 PermitRootLogin 是否还开着；当前按高风险保留。" };
+      return { level: base, message: "无法确定，按当前等级保留。" };
+    }
     if (r.category === "端口暴露") {
-      if (base === "red" && answer === "不会") {
-        return { level: "yellow", message: "已确认：不会从外网访问。这条从红降到黄；仍然建议只在可信设备上开放。" };
-      }
-      if (base === "red" && answer === "会") {
-        return { level: "red", message: "已确认：会从外网访问，保持红色高风险。先不要在路由器上给它做端口映射。" };
-      }
-      if (base === "red") {
-        return { level: "red", message: "无法确定。按高风险保留，建议先确认路由器有没有做端口映射。" };
-      }
+      if (base === "red" && answer === "不会") return { level: "yellow", message: "已确认：不会从外网访问。这条从红降到黄；仍然建议只在可信设备上开放。" };
+      if (base === "red" && answer === "会") return { level: "red", message: "已确认：会从外网访问，保持红色高风险。先不要在路由器上给它做端口映射。" };
       return { level: base, message: "已记录：当前等级保持" + (base === "yellow" ? "黄色" : "绿色") + "。" };
     }
     if (r.category === "弱密码") {
-      if (answer === "只用密钥") {
-        return { level: "yellow", message: "已确认：只用密钥登录，密码登录风险解除，等级从红调整为黄。" };
-      }
-      if (answer === "不确定") {
-        return { level: base, message: "无法确定，按高风险保留。" };
-      }
+      if (answer === "只用密钥") return { level: "yellow", message: "已确认：只用密钥登录，密码登录风险解除，等级从红调整为黄。" };
       return { level: base, message: "密码登录仍然开启，保持红色高风险。" };
     }
     if (r.category === "账号权限") {
-      if (answer === "不需要") {
-        return { level: "yellow", message: "已确认：不需要 root 外网登录，等级从红调整为黄。" };
-      }
-      if (answer === "不确定") {
-        return { level: base, message: "无法确定，按高风险保留。" };
-      }
+      if (answer === "不需要") return { level: "yellow", message: "已确认：不需要 root 外网登录，等级从红调整为黄。" };
       return { level: base, message: "root 远程登录仍需关注，保持红色高风险。" };
     }
     return { level: base, message: "已记录你的回答。" };
   }
-
   function explainText(r, text){
-    if (r.category === "端口暴露") {
-      return "你描述的「" + text + "」看起来和端口暴露有关。先确认这个端口有没有在路由器上做映射；如果没有，问题通常只在家里。";
-    }
-    if (r.category === "弱密码") {
-      return "你提到的「" + text + "」如果和登录方式有关，可以先看 SSH 是不是还允许密码登录。改成只接受密钥，能减少被反复猜密码的机会。";
-    }
-    if (r.category === "账号权限") {
-      return "你提到的「" + text + "」可能和 root 远程登录有关。确认一下是不是真的需要从外网直接以 root 登录；不需要就关掉。";
-    }
+    if (r.category === "端口暴露") return "你描述的「" + text + "」看起来和端口暴露有关。先确认这个端口有没有在路由器上做映射；如果没有，问题通常只在家里。";
+    if (r.category === "弱密码") return "你提到的「" + text + "」如果和登录方式有关，可以先看 SSH 是不是还允许密码登录。改成只接受密钥，能减少被反复猜密码的机会。";
+    if (r.category === "账号权限") return "你提到的「" + text + "」可能和 root 远程登录有关。确认一下是不是真的需要从外网直接以 root 登录；不需要就关掉。";
     return "我收到你的描述了。演示版只能给预设回答，正式版会结合这条风险的具体内容解释。";
   }
 
   function handleResultClick(e){
+    var detail = e.target.closest("[data-detail]");
+    if (detail) { openDrawer(detail.getAttribute("data-detail")); return; }
     var aiBtn = e.target.closest("[data-ai]");
     if (aiBtn) {
       var id = aiBtn.getAttribute("data-ai");
@@ -526,7 +1053,6 @@
       }
       return;
     }
-
     var submit = e.target.closest("[data-ai-submit]");
     if (submit) {
       var sid = submit.getAttribute("data-ai-submit");
@@ -550,10 +1076,9 @@
       }
       ans.textContent = result.message;
       ans.classList.add("show");
-      updateCounts();
+      updateAfterChange();
       return;
     }
-
     var explain = e.target.closest("[data-ai-explain]");
     if (explain) {
       var eid = explain.getAttribute("data-ai-explain");
@@ -569,41 +1094,124 @@
       ea.classList.add("show");
     }
   }
-
   function handleResultChange(e){
     var cb = e.target.closest("[data-handled]");
     if (!cb) return;
     var card = cb.closest(".risk");
     if (card) card.classList.toggle("handled", cb.checked);
-    updateCounts();
+    var r = state.risks.filter(function(x){ return String(x.id) === String(cb.getAttribute("data-handled")); })[0];
+    if (r) r.handled = cb.checked;
+    updateStats();
+    renderHomePriority();
+    renderHomeDistribution();
+  }
+
+  function showView(name){
+    document.querySelectorAll(".view").forEach(function(v){ v.classList.remove("active"); });
+    var el = document.getElementById("view-" + name);
+    if (el) el.classList.add("active");
+    document.querySelectorAll("[data-nav]").forEach(function(b){
+      b.classList.toggle("active", b.getAttribute("data-nav") === name);
+    });
+    state.view = name;
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+  function renderView(name){
+    if (name === "home") renderHome();
+    else if (name === "report") renderReport();
+    else if (name === "history") renderHistory();
+  }
+  function go(name){
+    closeDrawer();
+    var base = location.pathname + location.search;
+    history.replaceState(null, "", name === "home" ? base : base + "#" + name);
+    showView(name);
+    renderView(name);
+  }
+
+  async function startScan(){
+    state.scanToken++;
+    var token = state.scanToken;
+    state.risks = clone(SAMPLE_RISKS);
+    state.filter = "all";
+    history.replaceState(null, "", location.pathname + location.search + "#scan");
+    showView("scan");
+    var stepEl = document.getElementById("scan-step");
+    var bar = document.getElementById("progress-bar");
+    var percent = document.getElementById("scan-percent");
+    var stepSpans = Array.prototype.slice.call(document.querySelectorAll("#scan-steps span"));
+    stepSpans.forEach(function(s){ s.className = ""; });
+    var steps = [
+      { pct: 18, text: "检查端口" },
+      { pct: 40, text: "检查登录方式" },
+      { pct: 62, text: "检查远程入口" },
+      { pct: 82, text: "检查系统版本" },
+      { pct: 100, text: "生成报告" }
+    ];
+    for (var i = 0; i < steps.length; i++) {
+      if (token !== state.scanToken) return;
+      stepEl.textContent = steps[i].text;
+      bar.style.width = steps[i].pct + "%";
+      percent.textContent = steps[i].pct + "%";
+      stepSpans.forEach(function(s, idx){
+        s.className = idx < i ? "done" : (idx === i ? "active" : "");
+      });
+      await sleep(i === steps.length - 1 ? 450 : 620);
+    }
+    if (token !== state.scanToken) return;
+    stepSpans.forEach(function(s){ s.className = "done"; });
+    go("report");
   }
 
   document.getElementById("start-btn").addEventListener("click", startScan);
-  document.getElementById("sample-btn").addEventListener("click", showSampleResult);
-  document.getElementById("sample-btn-2").addEventListener("click", showSampleResult);
   document.getElementById("rescan-btn").addEventListener("click", startScan);
+  document.getElementById("print-btn").addEventListener("click", function(){ window.print(); });
   document.getElementById("result-risks").addEventListener("click", handleResultClick);
   document.getElementById("result-risks").addEventListener("change", handleResultChange);
-  document.querySelectorAll("[data-nav]").forEach(function(el){
-    el.addEventListener("click", function(e){
-      e.preventDefault();
-      if (el.getAttribute("data-nav") === "home") openHome();
-      else showSampleResult();
-    });
-  });
 
+  document.addEventListener("click", function(e){
+    var nav = e.target.closest("[data-nav]");
+    if (nav) {
+      e.preventDefault();
+      go(nav.getAttribute("data-nav"));
+      return;
+    }
+    var open = e.target.closest("[data-open-risk]");
+    if (open) {
+      e.preventDefault();
+      if (state.view !== "report") go("report");
+      openDrawer(open.getAttribute("data-open-risk"));
+      return;
+    }
+    var close = e.target.closest("[data-close-drawer]");
+    if (close) { closeDrawer(); return; }
+    var filter = e.target.closest("[data-filter]");
+    if (filter) {
+      state.filter = filter.getAttribute("data-filter");
+      renderFilterBar();
+      renderReportRisks();
+      renderReportPriority();
+      return;
+    }
+  });
+  document.addEventListener("keydown", function(e){
+    if (e.key === "Escape") closeDrawer();
+  });
   window.addEventListener("hashchange", function(){
-    if (location.hash === "#result") {
-      showSampleResult();
-    } else if (location.hash === "" || location.hash === "#") {
-      openHome();
+    var hash = location.hash.replace("#", "");
+    if (["home", "report", "history", "knowledge"].indexOf(hash) >= 0) {
+      showView(hash);
+      renderView(hash);
     }
   });
 
-  if (location.hash === "#result") {
-    showSampleResult();
+  var initial = location.hash.replace("#", "");
+  if (["report", "history", "knowledge"].indexOf(initial) >= 0) {
+    showView(initial);
+    renderView(initial);
   } else {
     showView("home");
+    renderHome();
   }
 })();
 </script>
